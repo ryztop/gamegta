@@ -5,7 +5,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -o port-yantar-android.zip
+      - run: unzip -o virazh-android.zip
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -13,8 +13,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+      - run: |
+          curl -fL -o app/src/main/assets/three.min.js https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js
+          sed -i 's#https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/##' app/src/main/assets/index.html
+      - env:
+          API_KEY: 'virazh-f4b86'
+          DB_URL: 'https://virazh-f4b86-default-rtdb.europe-west1.firebasedatabase.app/'
+        run: sed -i "s|__API_KEY__|$API_KEY|; s|__DB_URL__|$DB_URL|" app/src/main/assets/index.html
       - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: port-yantar-apk
+          name: virazh-apk
           path: app/build/outputs/apk/debug/app-debug.apk
